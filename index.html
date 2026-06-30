@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fathul graf station</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Permanent Marker', cursive;
+            background-color: #05050a;
+            text-transform: lowercase;
+            color: #ffffff;
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            overflow-x: hidden;
+            margin: 0;
+        }
+        input::placeholder {
+            text-transform: lowercase;
+        }
+        @keyframes mf-glow {
+            0%, 100% { text-shadow: 0 0 10px #ff007f, 0 0 20px #ff007f, 0 0 40px #ff007f; color: #ff007f; }
+            50% { text-shadow: 0 0 10px #00f0ff, 0 0 20px #00f0ff, 0 0 40px #00f0ff; color: #00f0ff; }
+        }
+        #bg-texture {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at bottom, rgba(88, 28, 135, 0.3), #020617, #000000);
+            z-index: 0;
+            pointer-events: none;
+        }
+        #youtube-audio-player {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+        #sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 260px;
+            background-color: rgba(0, 0, 0, 0.95);
+            border-right: 1px solid rgba(255, 0, 128, 0.2);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            z-index: 50;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateX(-100%);
+            user-select: none;
+        }
+        #sidebar-title {
+            color: #ff007f;
+            font-size: 1.25rem;
+            text-transform: lowercase;
+            letter-spacing: 0.1em;
+            border-bottom: 1px solid rgba(255, 0, 128, 0.2);
+            padding-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-menu-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            font-size: 1rem;
+            color: #00f0ff;
+        }
+        .sidebar-item {
+            cursor: pointer;
+            transition: color 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-item:hover {
+            color: #ff007f;
+        }
+        #sidebar-footer {
+            margin-top: auto;
+            font-size: 0.75rem;
+            color: #475569;
+            letter-spacing: 0.05em;
+            border-top: 1px solid #0f172a;
+            padding-top: 16px;
+        }
+        #navbar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            user-select: none;
+            z-index: 30;
+        }
+        #ham-btn {
+            color: #00f0ff;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        #ham-btn:hover {
+            color: #ff007f;
+        }
+        #close-sidebar-btn {
+            color: #ff007f;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            align-self: flex-end;
+        }
+        .nav-links-wrapper {
+            display: flex;
+            gap: 24px;
+            font-size: 1.125rem;
+            color: #00f0ff;
+            letter-spacing: 0.05em;
+            margin-left: auto;
+        }
+        .nav-item {
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .nav-item:hover {
+            color: #ff007f;
+        }
+        #content-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+        #main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 16px 80px 16px;
+            position: relative;
+            z-index: 10;
+        }
+        .center-container {
+            width: 100%;
+            max-width: 36rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 32px;
+        }
+        #status-display {
+            color: #00f0ff;
+            font-size: 0.875rem;
+            letter-spacing: 0.1em;
+            background-color: rgba(2, 6, 23, 0.6);
+            padding: 8px 24px;
+            border-radius: 9999px;
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            text-align: center;
+            max-width: 100%;
+            margin: 0 auto;
+            word-break: break-all;
+        }
+        .input-box-wrapper {
+            width: 100%;
+        }
+        .input-glow-container {
+            position: relative;
+            width: 100%;
+            border-radius: 9999px;
+            border: 2px solid #00f0ff;
+            background-color: rgba(2, 6, 23, 0.8);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+            display: flex;
+            align-items: center;
+        }
+        #music-input {
+            width: 100%;
+            background: transparent;
+            padding: 16px 64px 16px 24px;
+            font-size: 1rem;
+            color: #67e8f9;
+            border: none;
+            outline: none;
+        }
+        #load-btn {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            padding: 0 24px;
+            color: #00f0ff;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.125rem;
+            transition: color 0.2s ease;
+        }
+        #load-btn:hover {
+            color: #ff007f;
+        }
+        .btn-box-wrapper {
+            width: 100%;
+        }
+        #main-play-btn {
+            width: 100%;
+            padding: 20px 0;
+            border-radius: 9999px;
+            background: linear-gradient(to right, #ec4899, #9333ea, #06b6d4);
+            color: #000000;
+            font-size: 1.25rem;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 0, 128, 0.6), inset 0 0 10px rgba(255, 0, 128, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        #main-play-btn:hover {
+            transform: scale(1.03);
+            filter: brightness(1.1);
+        }
+        .glow-mf {
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            user-select: none;
+            text-align: center;
+            animation: mf-glow 3s infinite ease-in-out;
+        }
+        #jerk-text {
+            position: absolute;
+            top: 96px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 1.875rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: rgba(168, 85, 247, 0.2);
+            user-select: none;
+            z-index: 0;
+        }
+        #footer-watermark {
+            position: absolute;
+            bottom: 16px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            color: #475569;
+            user-select: none;
+            z-index: 0;
+        }
+        @media (min-width: 768px) {
+            #sidebar {
+                background-color: rgba(0, 0, 0, 0.4);
+                transform: translateX(0) !important;
+            }
+            #close-sidebar-btn {
+                display: none;
+            }
+            #content-wrapper {
+                margin-left: 260px;
+            }
+            #navbar {
+                padding: 0 40px;
+                width: calc(100% - 260px);
+                left: 260px;
+            }
+            #jerk-text {
+                right: 40px;
+            }
+            #ham-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-texture"></div>
+    <div id="youtube-audio-player"></div>
+
+    <aside id="sidebar">
+        <button id="close-sidebar-btn" aria-label="Close sidebar">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div id="sidebar-title">
+            <i class="fa-solid fa-terminal text-sm"></i> crew_menu
+        </div>
+
+        <div class="sidebar-menu-wrapper">
+            <span class="sidebar-item"><i class="fa-solid fa-skull text-xs"></i> fuck the fake</span>
+            <span class="sidebar-item"><i class="fa-solid fa-comment-dots text-xs"></i> real spit</span>
+            <span class="sidebar-item"><i class="fa-solid fa-sack-dollar text-xs"></i> get money</span>
+            <span class="sidebar-item"><i class="fa-solid fa-bolt text-xs"></i> hustle</span>
+        </div>
+
+        <div id="sidebar-footer">
+            buthole
+        </div>
+    </aside>
+
+    <div id="content-wrapper">
+        <nav id="navbar">
+            <button id="ham-btn" aria-label="Open sidebar">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="nav-links-wrapper">
+                <span class="nav-item">bitch</span>
+                <span class="nav-item">dope</span>
+                <span class="nav-item">wack</span>
+            </div>
+        </nav>
+
+        <div id="jerk-text">
+            <span>j</span>
+            <span>e</span>
+            <span>r</span>
+            <span>k</span>
+        </div>
+
+        <main id="main-content">
+            <div class="center-container">
+                <div>
+                    <div id="status-display">stressteen11</div>
+                </div>
+
+                <div class="input-box-wrapper">
+                    <div class="input-glow-container">
+                        <input type="text" id="music-input" placeholder="drop your disgusting link in this sh1t">
+                        <button id="load-btn" aria-label="Load track">
+                            <i class="fa-solid fa-fire"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="btn-box-wrapper">
+                    <button id="main-play-btn">
+                        <i id="btn-icon" class="fa-solid fa-play"></i>
+                        <span id="btn-text">play the sh1t</span>
+                    </button>
+                </div>
+
+                <div class="glow-mf">
+                    motherf*cker
+                </div>
+            </div>
+        </main>
+
+        <footer id="footer-watermark">
+            &copy; fathul khair. all rights reserved.
+        </footer>
+    </div>
+
+    <script>
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        var isPlaying = false;
+        var playerReady = false;
+        var hasTrack = false;
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-audio-player', {
+                height: '1',
+                width: '1',
+                videoId: 'dQw4w9WgXcQ', 
+                playerVars: {
+                    'playsinline': 1,
+                    'controls': 0,
+                    'disablekb': 1,
+                    'autoplay': 0
+                },
+                events: {
+                    'onReady': function() {
+                        playerReady = true;
+                        document.getElementById('status-display').innerText = "deck ready // drop the tracks";
+                    },
+                    'onStateChange': function(event) {
+                        if (event.data === YT.PlayerState.ENDED) {
+                            isPlaying = false;
+                            updateInterface();
+                            document.getElementById('status-display').innerText = "track finished // drop another sh1t";
+                        }
+                    },
+                    'onError': function() {
+                        document.getElementById('status-display').innerText = "error // broken link or embedding restricted";
+                        isPlaying = false;
+                        updateInterface();
+                    }
+                }
+            });
+        }
+
+        function getYoutubeId(url) {
+            var regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#\&\?]*).*/;
+            var match = url.match(regExp);
+            return (match && match[7].length === 11) ? match[7] : url;
+        }
+
+        const musicInput = document.getElementById('music-input');
+        const loadBtn = document.getElementById('load-btn');
+        const statusDisplay = document.getElementById('status-display');
+
+        function processTrack() {
+            if (!playerReady) {
+                statusDisplay.innerText = "wait // system engine starting up...";
+                return;
+            }
+            
+            const value = musicInput.value.trim();
+            if (value) {
+                const targetId = getYoutubeId(value);
+                player.cueVideoById(targetId);
+                statusDisplay.innerText = "track loaded // press play the sh1t";
+                isPlaying = false;
+                hasTrack = true;
+                updateInterface();
+            } else {
+                statusDisplay.innerText = "feed me a link first, dummy";
+            }
+        }
+
+        loadBtn.addEventListener('click', processTrack);
+        musicInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') processTrack();
+        });
+
+        const mainPlayBtn = document.getElementById('main-play-btn');
+        const btnIcon = document.getElementById('btn-icon');
+        const btnText = document.getElementById('btn-text');
+
+        mainPlayBtn.addEventListener('click', function() {
+            if (!player || !playerReady) {
+                statusDisplay.innerText = "system not initialized yet";
+                return;
+            }
+
+            if (!hasTrack && !musicInput.value.trim()) {
+                statusDisplay.innerText = "feed me a link first, dummy";
+                return;
+            }
+
+            if (!hasTrack && musicInput.value.trim()) {
+                processTrack();
+                return;
+            }
+
+            if (!isPlaying) {
+                player.playVideo();
+                isPlaying = true;
+                statusDisplay.innerText = "blasting raw rap beats...";
+            } else {
+                player.pauseVideo();
+                isPlaying = false;
+                statusDisplay.innerText = "track halted // standby";
+            }
+            updateInterface();
+        });
+
+        function updateInterface() {
+            if (isPlaying) {
+                btnIcon.className = "fa-solid fa-pause";
+                btnText.innerText = "halt the sh1t";
+            } else {
+                btnIcon.className = "fa-solid fa-play";
+                btnText.innerText = "play the sh1t";
+            }
+        }
+
+        const sidebar = document.getElementById('sidebar');
+        const hamBtn = document.getElementById('ham-btn');
+        const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+        function initSidebarState() {
+            if (window.innerWidth >= 768) {
+                sidebar.style.transform = "translateX(0)";
+            } else {
+                sidebar.style.transform = "translateX(-100%)";
+            }
+        }
+
+        initSidebarState();
+        window.addEventListener('resize', initSidebarState);
+
+        hamBtn.addEventListener('click', function(e) {
+            e.stopPropagation(); 
+            if (sidebar.style.transform === "translateX(0px)" || sidebar.style.transform === "translateX(0)") {
+                sidebar.style.transform = "translateX(-100%)";
+            } else {
+                sidebar.style.transform = "translateX(0)";
+            }
+        });
+
+        closeSidebarBtn.addEventListener('click', function() {
+            sidebar.style.transform = "translateX(-100%)";
+        });
+
+        document.addEventListener('click', function(e) {
+            if (window.innerWidth < 768) {
+                if (!sidebar.contains(e.target) && e.target !== hamBtn) {
+                    sidebar.style.transform = "translateX(-100%)";
+                }
+            }
+        });
+    </script>
+</body>
+</html>
